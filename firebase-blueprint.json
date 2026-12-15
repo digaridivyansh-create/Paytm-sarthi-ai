@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Paytm Saarthi AI user account, active persona, language preference, and DPDP Act purpose-specific consents.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "persona": {
+          "type": "string",
+          "enum": ["small_merchant", "large_business", "consumer", "student"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi"]
+        },
+        "consentPaymentData": { "type": "boolean" },
+        "consentPosInventory": { "type": "boolean" },
+        "consentLoanEvaluation": { "type": "boolean" },
+        "consentVoiceAndDocs": { "type": "boolean" },
+        "demoSeeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "businessName",
+        "city",
+        "persona",
+        "language",
+        "consentPaymentData",
+        "consentPosInventory",
+        "consentLoanEvaluation",
+        "consentVoiceAndDocs",
+        "demoSeeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TransactionRecord": {
+      "title": "TransactionRecord",
+      "description": "Authorized payment, merchant sale, or consumer/student expense entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "persona": {
+          "type": "string",
+          "enum": ["small_merchant", "large_business", "consumer", "student"]
+        },
+        "type": {
+          "type": "string",
+          "enum": ["sale", "expense", "refund"]
+        },
+        "amount": { "type": "number" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "outlet": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["UPI", "Paytm Soundbox", "QR", "Card", "NetBanking"]
+        },
+        "note": { "type": "string", "maxLength": 180 },
+        "dayLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "hourBucket": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "persona",
+        "type",
+        "amount",
+        "category",
+        "outlet",
+        "paymentMode",
+        "note",
+        "dayLabel",
+        "hourBucket",
+        "createdAt"
+      ]
+    },
+    "ProductItem": {
+      "title": "ProductItem",
+      "description": "Merchant POS item-level inventory and sales performance record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "unitPrice": { "type": "number" },
+        "unitsSoldWeek": { "type": "number" },
+        "stockLeft": { "type": "number" },
+        "velocity": {
+          "type": "string",
+          "enum": ["best_seller", "steady", "slow_moving"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "unitPrice",
+        "unitsSoldWeek",
+        "stockLeft",
+        "velocity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "Consumer or Student budget limit and savings goal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "persona": {
+          "type": "string",
+          "enum": ["consumer", "student"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "targetAmount": { "type": "number" },
+        "savedAmount": { "type": "number" },
+        "monthlyLimit": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "persona",
+        "title",
+        "category",
+        "targetAmount",
+        "savedAmount",
+        "monthlyLimit",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LoanApplication": {
+      "title": "LoanApplication",
+      "description": "RBI Digital Lending Directions 2025 compliant loan journey record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "loanType": {
+          "type": "string",
+          "enum": ["personal", "health", "education", "business"]
+        },
+        "lenderName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "lenderRegId": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "requestedAmount": { "type": "number" },
+        "tenureMonths": { "type": "number" },
+        "aprPercent": { "type": "number" },
+        "estimatedEmi": { "type": "number" },
+        "processingFee": { "type": "number" },
+        "purpose": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "kyc_verified", "kfs_accepted", "disbursed", "withdrawn"]
+        },
+        "kfsAccepted": { "type": "boolean" },
+        "coolingOffDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "loanType",
+        "lenderName",
+        "lenderRegId",
+        "requestedAmount",
+        "tenureMonths",
+        "aprPercent",
+        "estimatedEmi",
+        "processingFee",
+        "purpose",
+        "status",
+        "kfsAccepted",
+        "coolingOffDays",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FraudCheck": {
+      "title": "FraudCheck",
+      "description": "Saved fraud awareness and risk indicator check.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inputText": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "inputText", "riskLevel", "summary", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "DPDP Act consent & AI data access audit log entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "purpose": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "details": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "action", "purpose", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profile, active persona, language, and DPDP consents."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/TransactionRecord" },
+      "description": "Authorized payment, sales, and expense records owned by user."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductItem" },
+      "description": "Merchant POS product performance and stock records."
+    },
+    "/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "Consumer and student budgets and savings goals."
+    },
+    "/loanApplications/{appId}": {
+      "schema": { "$ref": "#/entities/LoanApplication" },
+      "description": "Guided RBI-compliant loan application and repayment tracking records."
+    },
+    "/fraudChecks/{checkId}": {
+      "schema": { "$ref": "#/entities/FraudCheck" },
+      "description": "Fraud awareness risk indicator checks."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "DPDP consent and AI access audit trail."
+    }
+  }
+}

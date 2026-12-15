@@ -1,0 +1,283 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'businessName', 'city',
+        'persona', 'language', 'consentPaymentData', 'consentPosInventory',
+        'consentLoanEvaluation', 'consentVoiceAndDocs', 'demoSeeded',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'businessName', 'city',
+        'persona', 'language', 'consentPaymentData', 'consentPosInventory',
+        'consentLoanEvaluation', 'consentVoiceAndDocs', 'demoSeeded',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == request.auth.uid && data.uid == userId &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.businessName is string && data.businessName.size() <= 120 &&
+      data.city is string && data.city.size() <= 80 &&
+      data.persona in ['small_merchant', 'large_business', 'consumer', 'student'] &&
+      data.language in ['en', 'hi'] &&
+      data.consentPaymentData is bool &&
+      data.consentPosInventory is bool &&
+      data.consentLoanEvaluation is bool &&
+      data.consentVoiceAndDocs is bool &&
+      data.demoSeeded is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+        'ownerId', 'persona', 'type', 'amount', 'category',
+        'outlet', 'paymentMode', 'note', 'dayLabel', 'hourBucket', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'persona', 'type', 'amount', 'category',
+        'outlet', 'paymentMode', 'note', 'dayLabel', 'hourBucket', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == request.auth.uid &&
+      data.persona in ['small_merchant', 'large_business', 'consumer', 'student'] &&
+      data.type in ['sale', 'expense', 'refund'] &&
+      (data.amount is int || data.amount is float) && data.amount > 0 && data.amount <= 100000000 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+      data.outlet is string && data.outlet.size() >= 1 && data.outlet.size() <= 80 &&
+      data.paymentMode in ['UPI', 'Paytm Soundbox', 'QR', 'Card', 'NetBanking'] &&
+      data.note is string && data.note.size() <= 180 &&
+      data.dayLabel is string && data.dayLabel.size() >= 1 && data.dayLabel.size() <= 32 &&
+      (data.hourBucket is int || data.hourBucket is float) && data.hourBucket >= 0 && data.hourBucket <= 23 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'category', 'unitPrice', 'unitsSoldWeek',
+        'stockLeft', 'velocity', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'name', 'category', 'unitPrice', 'unitsSoldWeek',
+        'stockLeft', 'velocity', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == request.auth.uid &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+      (data.unitPrice is int || data.unitPrice is float) && data.unitPrice >= 0 && data.unitPrice <= 10000000 &&
+      (data.unitsSoldWeek is int || data.unitsSoldWeek is float) && data.unitsSoldWeek >= 0 && data.unitsSoldWeek <= 1000000 &&
+      (data.stockLeft is int || data.stockLeft is float) && data.stockLeft >= 0 && data.stockLeft <= 1000000 &&
+      data.velocity in ['best_seller', 'steady', 'slow_moving'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidGoal(data) {
+      return data.keys().hasAll([
+        'ownerId', 'persona', 'title', 'category', 'targetAmount',
+        'savedAmount', 'monthlyLimit', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'persona', 'title', 'category', 'targetAmount',
+        'savedAmount', 'monthlyLimit', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == request.auth.uid &&
+      data.persona in ['consumer', 'student'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 50 &&
+      (data.targetAmount is int || data.targetAmount is float) && data.targetAmount > 0 && data.targetAmount <= 100000000 &&
+      (data.savedAmount is int || data.savedAmount is float) && data.savedAmount >= 0 && data.savedAmount <= 100000000 &&
+      (data.monthlyLimit is int || data.monthlyLimit is float) && data.monthlyLimit >= 0 && data.monthlyLimit <= 100000000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidLoanApplication(data) {
+      return data.keys().hasAll([
+        'ownerId', 'loanType', 'lenderName', 'lenderRegId', 'requestedAmount',
+        'tenureMonths', 'aprPercent', 'estimatedEmi', 'processingFee', 'purpose',
+        'status', 'kfsAccepted', 'coolingOffDays', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'loanType', 'lenderName', 'lenderRegId', 'requestedAmount',
+        'tenureMonths', 'aprPercent', 'estimatedEmi', 'processingFee', 'purpose',
+        'status', 'kfsAccepted', 'coolingOffDays', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == request.auth.uid &&
+      data.loanType in ['personal', 'health', 'education', 'business'] &&
+      data.lenderName is string && data.lenderName.size() >= 2 && data.lenderName.size() <= 100 &&
+      data.lenderRegId is string && data.lenderRegId.size() >= 2 && data.lenderRegId.size() <= 60 &&
+      (data.requestedAmount is int || data.requestedAmount is float) && data.requestedAmount >= 1000 && data.requestedAmount <= 50000000 &&
+      (data.tenureMonths is int || data.tenureMonths is float) && data.tenureMonths >= 3 && data.tenureMonths <= 240 &&
+      (data.aprPercent is int || data.aprPercent is float) && data.aprPercent >= 1 && data.aprPercent <= 45 &&
+      (data.estimatedEmi is int || data.estimatedEmi is float) && data.estimatedEmi > 0 && data.estimatedEmi <= 50000000 &&
+      (data.processingFee is int || data.processingFee is float) && data.processingFee >= 0 && data.processingFee <= 1000000 &&
+      data.purpose is string && data.purpose.size() >= 2 && data.purpose.size() <= 160 &&
+      data.status in ['submitted', 'kyc_verified', 'kfs_accepted', 'disbursed', 'withdrawn'] &&
+      data.kfsAccepted is bool &&
+      (data.coolingOffDays is int || data.coolingOffDays is float) && data.coolingOffDays >= 1 && data.coolingOffDays <= 30 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFraudCheck(data) {
+      return data.keys().hasAll([
+        'ownerId', 'inputText', 'riskLevel', 'summary', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'inputText', 'riskLevel', 'summary', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == request.auth.uid &&
+      data.inputText is string && data.inputText.size() >= 3 && data.inputText.size() <= 600 &&
+      data.riskLevel in ['low', 'medium', 'high'] &&
+      data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 400 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+        'ownerId', 'action', 'purpose', 'details', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'action', 'purpose', 'details', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == request.auth.uid &&
+      data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+      data.purpose is string && data.purpose.size() >= 2 && data.purpose.size() <= 120 &&
+      data.details is string && data.details.size() >= 2 && data.details.size() <= 240 &&
+      data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'persona', 'language', 'businessName', 'city', 'displayName',
+            'consentPaymentData', 'consentPosInventory', 'consentLoanEvaluation',
+            'consentVoiceAndDocs', 'demoSeeded', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+    }
+
+    match /transactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(txId) && isSignedIn() &&
+        isValidTransaction(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(txId) && isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(productId) && isSignedIn() &&
+        isValidProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(productId) && isSignedIn() &&
+        existing().ownerId == request.auth.uid &&
+        isValidProduct(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'unitsSoldWeek', 'stockLeft', 'velocity', 'unitPrice', 'updatedAt'
+        ]);
+      allow delete: if isValidId(productId) && isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    match /goals/{goalId} {
+      allow get: if isValidId(goalId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(goalId) && isSignedIn() &&
+        isValidGoal(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(goalId) && isSignedIn() &&
+        existing().ownerId == request.auth.uid &&
+        isValidGoal(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'savedAmount', 'monthlyLimit', 'targetAmount', 'updatedAt'
+        ]);
+      allow delete: if isValidId(goalId) && isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    match /loanApplications/{appId} {
+      allow get: if isValidId(appId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(appId) && isSignedIn() &&
+        isValidLoanApplication(incoming()) &&
+        incoming().status == 'submitted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(appId) && isSignedIn() &&
+        existing().ownerId == request.auth.uid &&
+        !(existing().status in ['disbursed', 'withdrawn']) &&
+        isValidLoanApplication(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+            incoming().status in ['kyc_verified', 'withdrawn']) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'kfsAccepted', 'updatedAt']) &&
+            incoming().status in ['kfs_accepted', 'disbursed'])
+        );
+      allow delete: if false;
+    }
+
+    match /fraudChecks/{checkId} {
+      allow get: if isValidId(checkId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(checkId) && isSignedIn() &&
+        isValidFraudCheck(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(checkId) && isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(logId) && isSignedIn() &&
+        isValidAuditLog(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

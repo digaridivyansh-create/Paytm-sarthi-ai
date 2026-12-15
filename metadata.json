@@ -1,0 +1,6 @@
+{
+  "name": "Paytm Saarthi AI",
+  "description": "AI-powered financial and business ecosystem for small merchants, large businesses, consumers, and students with Hindi, English, and Hinglish assistance.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
